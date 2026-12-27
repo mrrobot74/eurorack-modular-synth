@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EURORACK-6U — Modular Web Synthesizer Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark">
+  <div class="app-shell">
+    <!-- Top Studio Utility Header -->
+    <header class="rack-toolbar">
+      <div class="toolbar-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="emblem-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>EURORACK<span class="brand-accent">6U</span></h1>
+          <span class="brand-sub">MODULAR SYNTH STUDIO</span>
+        </div>
+      </div>
+
+      <div class="toolbar-controls">
+        <!-- Power & WAV Recorder -->
+        <button id="btn-power" class="hw-btn hw-btn--power" type="button" aria-pressed="false">
+          <span class="led led--power" id="power-led"></span>
+          <span class="btn-label" id="power-label">POWER ON</span>
+        </button>
+
+        <button id="btn-record" class="hw-btn hw-btn--rec" type="button" title="Stereo Master als 16-Bit WAV aufnehmen">
+          <span class="led led--rec" id="rec-led"></span>
+          <span id="rec-label">REC WAV</span>
+        </button>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Preset Selector + User Preset Save / JSON -->
+        <div class="toolbar-group">
+          <select id="preset-select" class="hw-select" title="Preset oder eigenen Patch laden">
+            <optgroup label="Factory Presets" id="factory-preset-group">
+              <option value="acid_bassline">Acid Bassline (303)</option>
+              <option value="westcoast_fold">West-Coast Wavefold</option>
+              <option value="physical_rings">Physical Pluck &amp; Maths</option>
+              <option value="dub_chord_break">Dub Chord &amp; Slicer</option>
+              <option value="generative_groovebox">Generative Groovebox</option>
+              <option value="midi_keyboard">MIDI / Keyboard (A–K)</option>
+              <option value="ambient_drone">Ambient Drone</option>
+              <option value="fm_scifi">FM Sci-Fi</option>
+              <option value="berlin_lead">Berlin School Lead</option>
+              <option value="init_clear">Init / Clear All</option>
+            </optgroup>
+            <optgroup label="Eigene Presets (Lokal)" id="user-preset-group"></optgroup>
+          </select>
+          <button id="btn-save-preset" class="hw-btn" type="button" title="Aktuellen Patch dauerhaft im Browser speichern">SAVE</button>
+          <button id="btn-del-preset" class="hw-btn hw-btn--danger" type="button" title="Ausgewähltes eigenes Preset löschen" hidden>DEL</button>
+          <button id="btn-export" class="hw-btn" type="button" title="Patch als JSON exportieren">EXP</button>
+          <button id="btn-import" class="hw-btn" type="button" title="Patch aus JSON importieren">IMP</button>
+          <input id="input-import-file" type="file" accept=".json,application/json" hidden />
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Undo / Redo -->
+        <div class="toolbar-group toolbar-group--compact">
+          <button id="btn-undo" class="hw-btn hw-btn--sq" type="button" title="Rückgängig (Ctrl+Z)" disabled>↶</button>
+          <button id="btn-redo" class="hw-btn hw-btn--sq" type="button" title="Wiederholen (Ctrl+Y)" disabled>↷</button>
+        </div>
+
+        <!-- Scene Morphing A <-> B -->
+        <div class="toolbar-group toolbar-group--morph" title="Scene A / B speichern & stufenlos morphen">
+          <button id="btn-scene-a" class="hw-btn hw-btn--scene" type="button" title="Als Scene A speichern">A</button>
+          <div id="scene-morph-slot" class="morph-fader-host"></div>
+          <button id="btn-scene-b" class="hw-btn hw-btn--scene" type="button" title="Als Scene B speichern">B</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Cable Opacity + Signal Glow + Unpatch -->
+        <div class="toolbar-group toolbar-group--cables">
+          <div id="cable-opacity-knob-slot" class="mini-knob-host"></div>
+          <button id="btn-cable-toggle" class="hw-btn hw-btn--icon" type="button" title="Kabel-Sichtbarkeit umschalten">
+            <span id="cable-toggle-text">92%</span>
+          </button>
+          <button id="btn-signal-glow" class="hw-btn hw-btn--glow is-active" type="button" title="Live-Signalfluss auf Patchkabeln ein/aus">
+            GLOW
+          </button>
+          <button id="btn-clear-cables" class="hw-btn hw-btn--danger hw-btn--sq" type="button" title="Alle Patchkabel entfernen">
+            ×
+          </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Theme Switcher + Patch Guide + Add Module -->
+        <button id="btn-theme" class="hw-btn" type="button" title="Hardware-Finish wechseln (Dark / Silver / Buchla / Cyber)">
+          DARK
+        </button>
+        <button id="btn-guide" class="hw-btn" type="button" title="Interaktiver Schritt-für-Schritt Patch-Guide">
+          ? GUIDE
+        </button>
+        <button id="btn-toggle-drawer" class="hw-btn hw-btn--accent" type="button" aria-expanded="false">
+          + MODUL
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Dynamic Module Shelf (24 Modules!) -->
+    <section id="module-drawer" class="module-drawer" aria-hidden="true">
+      <div class="module-drawer-inner">
+        <div class="drawer-header">
+          <span class="drawer-title">MODUL-KATALOG (24 EURORACK-MODULE) — IN RACK HINZUFÜGEN</span>
+          <div class="drawer-row-select">
+            <span class="toolbar-label">ZIEL-REIHE:</span>
+            <button type="button" class="seg-btn is-active" data-target-row="0">ROW 1</button>
+            <button type="button" class="seg-btn" data-target-row="1">ROW 2</button>
+            <button type="button" class="seg-btn" data-target-row="2">ROW 3 (9U)</button>
+          </div>
+        </div>
+        <div id="module-catalog-list" class="module-catalog-list"></div>
+      </div>
+    </section>
+
+    <!-- Main 6U / 9U Eurorack Case Stage -->
+    <main class="rack-viewport">
+      <div id="rack-stage" class="rack-stage">
+        <div class="eurorack-case">
+          <div class="case-cheek case-cheek--left" aria-hidden="true"></div>
+          <div class="case-interior">
+            <div class="rack-tier" data-row="0">
+              <div class="rack-rail rack-rail--top"></div>
+              <div class="rack-row" id="rack-row-0" data-row="0"></div>
+              <div class="rack-rail rack-rail--bottom"></div>
+            </div>
+            <div class="rack-tier" data-row="1">
+              <div class="rack-rail rack-rail--top"></div>
+              <div class="rack-row" id="rack-row-1" data-row="1"></div>
+              <div class="rack-rail rack-rail--bottom"></div>
+            </div>
+            <div class="rack-tier rack-tier--hidden" id="rack-tier-2" data-row="2">
+              <div class="rack-rail rack-rail--top"></div>
+              <div class="rack-row" id="rack-row-2" data-row="2"></div>
+              <div class="rack-rail rack-rail--bottom"></div>
+            </div>
+          </div>
+          <div class="case-cheek case-cheek--right" aria-hidden="true"></div>
+        </div>
+
+        <!-- SVG Patch Cable Overlay Layer -->
+        <svg id="cable-overlay" class="cable-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </main>
+
+    <!-- Status & Quick-Help Footer Bar -->
+    <footer class="rack-statusbar">
+      <div class="status-left">
+        <span class="status-pill"><span class="jack-legend jack-legend--out"></span> AUDIO / CV OUT</span>
+        <span class="status-pill"><span class="jack-legend jack-legend--in"></span> AUDIO / CV IN</span>
+        <span class="status-pill"><span class="jack-legend jack-legend--gate"></span> GATE / TRIG</span>
+      </div>
+      <div class="status-center" id="status-message">
+        Bereit — Klicke POWER ON zum Starten des 16-Step Acid Bassline Patches
+      </div>
+      <div class="status-right">
+        <span class="shortcut-hint"><kbd>Ctrl+Z</kbd> Undo</span>
+        <span class="shortcut-hint"><kbd>SPACE</kbd> Gate</span>
+        <span class="shortcut-hint"><kbd>A–K</kbd> Keys</span>
+        <span class="shortcut-hint"><kbd>SHIFT</kbd> Fein</span>
+        <span class="status-counter" id="cable-counter">0 KABEL</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactive Modular Patch Guide Overlay Panel -->
+  <aside id="tutorial-panel" class="tutorial-panel" aria-hidden="true"></aside>
+
+  <!-- Inline Save User Preset Modal -->
+  <div id="save-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>EIGENES PRESET SPEICHERN</span>
+        <button type="button" class="tut-close" id="save-modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <input id="save-preset-name" class="hw-input" type="text" maxlength="36" placeholder="Name des Patches (z. B. Mein Acid Jam)" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="hw-btn" id="save-modal-cancel">ABBRECHEN</button>
+        <button type="button" class="hw-btn hw-btn--accent" id="save-modal-confirm">SPEICHERN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Live Knob Readout Tooltip -->
+  <div id="knob-hud" class="knob-hud" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Strictly Separated ES6+ Scripts (Works via HTTP and file://) -->
+  <script src="audio-engine.js"></script>
+  <script src="modules.js"></script>
+  <script src="modules-ext.js"></script>
+  <script src="modules-pro.js"></script>
+  <script src="cables.js"></script>
+  <script src="presets.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
