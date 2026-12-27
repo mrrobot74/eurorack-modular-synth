@@ -2,6 +2,24 @@
 
 A full-featured, zero-dependency **Eurorack Modular Synthesizer Studio** built with the **Web Audio API**, **HTML5**, **CSS3**, and modern **Vanilla JavaScript (ES6+)**. Works directly from `index.html` (`file://`), any static web server, or **GitHub Pages** — no build step required.
 
+![EURORACK-6U Acid Bassline (303) — Dark Anodized Theme](screenshots/01-acid-bassline-303.png)
+
+---
+
+## Screenshots Gallery
+
+| Acid Bassline (303) · Dark Anodized & WAVE Scope | West-Coast Wavefold · Buchla Vintage Gold |
+| :---: | :---: |
+| ![Acid Bassline 303](screenshots/01-acid-bassline-303.png) | ![West-Coast Wavefold Buchla](screenshots/02-westcoast-wavefold-buchla.png) |
+
+| Generative Groovebox · Euclid, Turing, Drums & FFT Spectrum | Physical Pluck & Maths · Cyber Acid Neon & XY Scope |
+| :---: | :---: |
+| ![Generative Groovebox FFT](screenshots/03-generative-groovebox-fft.png) | ![Physical Pluck Maths Cyber](screenshots/04-physical-pluck-maths-cyber.png) |
+
+| Dub Chord & Break Slicer · Doepfer Classic Silver | MIDI / Keyboard Synth (A–K) · Live Mini Piano & XY Scope |
+| :---: | :---: |
+| ![Dub Chord Slicer Silver](screenshots/05-dub-chord-slicer-silver.png) | ![MIDI Keyboard XY](screenshots/06-midi-keyboard-xy.png) |
+
 ---
 
 ## Highlights
